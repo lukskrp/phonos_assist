@@ -54,6 +54,11 @@
     <string name="lang_input">I speak</string>
     <string name="lang_response">Assistant replies</string>
     <string name="lang_same_as_input">Same as input</string>
+    <string name="persona_label">Persona</string>
+    <string name="persona_folder_label">Persona-Ordner</string>
+    <string name="persona_folder_no_access">Kein Zugriff auf den Ordner. Bitte \"Zugriff auf alle Dateien\" erlauben.</string>
+    <string name="persona_folder_grant">Zugriff erlauben</string>
+    <string name="persona_folder_create_failed">Persona-Ordner konnte nicht angelegt werden. Bitte \"Zugriff auf alle Dateien\" erlauben.</string>
     <string name="export_chat">Export transcript</string>
     <string name="export_folder">Choose export folder</string>
     <string name="export_saved">Transcript saved</string>

@@ -1,5 +1,6 @@
 package com.phonosassist.data.settings
 
+import com.phonosassist.domain.AssistantPersonas
 import com.phonosassist.domain.InputMode
 
 /** Persisted assistant preferences. */
@@ -17,6 +18,8 @@ data class AssistantSettings(
     val inputLanguage: String = "en",
     /** Language the assistant replies in; "auto" = match the input language. */
     val responseLanguage: String = "auto",
+    /** Selected persona id (see AssistantPersonas) supplying the system prompt. */
+    val systemPromptId: String = AssistantPersonas.DEFAULT,
     /**
      * Persisted SAF tree URI of the folder last used for transcript exports, so
      * exports keep landing in the same directory without re-picking it. Empty

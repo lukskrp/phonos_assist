@@ -8,6 +8,9 @@
 
 # IDE / local config
 local.properties
+
+# Self-contained Android SDK (installed inside the project for easy removal)
+.android-sdk/
 .idea/
 *.iml
 captures/
@@ -27,3 +30,7 @@ keystore.properties
 
 # Logs
 *.log
+
+/examples/personas/Nikki.txt
+/BUILD.md
+/ANDROID_SDK_SETUP.md

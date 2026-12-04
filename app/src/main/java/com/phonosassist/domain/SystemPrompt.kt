@@ -3,17 +3,18 @@ package com.phonosassist.domain
 /**
  * Builds the voice-assistant system prompt. When [responseLanguageCode] is null
  * or [AssistantLanguages.AUTO], the model matches the user's language; otherwise
- * it is told to always answer in that language.
+ * it is told to always answer in that language. [personaId] selects which
+ * [AssistantPersona] supplies the persona-specific instructions; it defaults to
+ * [AssistantPersonas.DEFAULT] when null or unknown.
  */
 object SystemPrompt {
 
-    fun build(responseLanguageCode: String?): String {
-        val intro = """
-            You are a helpful, concise voice assistant. The user is speaking to you naturally.
-
-            Infer the topic and the user's intent from the conversation itself. Do not assume any
-            particular subject or field, and do not steer the conversation toward one.
-        """.trimIndent()
+    fun build(
+        responseLanguageCode: String?,
+        personaId: String? = null,
+        personas: List<AssistantPersona> = AssistantPersonas.builtIn,
+    ): String {
+        val intro = AssistantPersonas.byId(personaId, personas).prompt
 
         val language = if (responseLanguageCode.isNullOrBlank() ||
             responseLanguageCode.equals(AssistantLanguages.AUTO, ignoreCase = true)

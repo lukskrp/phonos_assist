@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.phonosassist.domain.AssistantPersonas
 import com.phonosassist.domain.InputMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -37,6 +38,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             prefs[Keys.USE_WHISPER] = next.useWhisper
             prefs[Keys.INPUT_LANG] = next.inputLanguage
             prefs[Keys.RESPONSE_LANG] = next.responseLanguage
+            prefs[Keys.SYSTEM_PROMPT_ID] = next.systemPromptId
             prefs[Keys.EXPORT_TREE_URI] = next.exportTreeUri
             prefs[Keys.INPUT_MODE] = next.inputMode.name
         }
@@ -72,6 +74,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         useWhisper = prefs[Keys.USE_WHISPER] ?: false,
         inputLanguage = prefs[Keys.INPUT_LANG] ?: "en",
         responseLanguage = prefs[Keys.RESPONSE_LANG] ?: "auto",
+        systemPromptId = prefs[Keys.SYSTEM_PROMPT_ID] ?: AssistantPersonas.DEFAULT,
         exportTreeUri = prefs[Keys.EXPORT_TREE_URI] ?: "",
         inputMode = prefs[Keys.INPUT_MODE]?.let { runCatching { InputMode.valueOf(it) }.getOrNull() }
             ?: InputMode.VOICE,
@@ -87,6 +90,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val USE_WHISPER = booleanPreferencesKey("use_sherpa_onnx")
         val INPUT_LANG = stringPreferencesKey("input_language")
         val RESPONSE_LANG = stringPreferencesKey("response_language")
+        val SYSTEM_PROMPT_ID = stringPreferencesKey("system_prompt_id")
         val EXPORT_TREE_URI = stringPreferencesKey("export_tree_uri")
         val INPUT_MODE = stringPreferencesKey("input_mode")
     }

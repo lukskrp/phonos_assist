@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -82,6 +83,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import com.phonosassist.data.persona.PersonaLoader
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
@@ -124,6 +126,8 @@ fun MainScreen(
     val chatHistory by viewModel.chatHistory.collectAsState()
     val inputLanguage by viewModel.inputLanguage.collectAsState()
     val responseLanguage by viewModel.responseLanguage.collectAsState()
+    val systemPromptId by viewModel.systemPromptId.collectAsState()
+    val personas by viewModel.personas.collectAsState()
     val inputMode by viewModel.inputMode.collectAsState()
     val textDraft by viewModel.textDraft.collectAsState()
 
@@ -144,6 +148,12 @@ fun MainScreen(
 
     fun toast(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    val personaFolderError by viewModel.personaFolderError.collectAsState()
+    val personaFolderErrorMsg = stringResource(R.string.persona_folder_create_failed)
+    LaunchedEffect(personaFolderError) {
+        if (personaFolderError) toast(personaFolderErrorMsg)
     }
 
     suspend fun writeIntoTree(treeUri: Uri, fileName: String, json: String): Boolean =
@@ -368,6 +378,12 @@ fun MainScreen(
                         onInputLanguageChange = viewModel::setInputLanguage,
                         onResponseLanguageChange = viewModel::setResponseLanguage,
                     )
+                    AssistantPersonaBar(
+                        personaId = systemPromptId,
+                        personas = personas,
+                        onPersonaChange = viewModel::setSystemPrompt,
+                        onMenuOpen = viewModel::reloadPersonas,
+                    )
                 }
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -375,7 +391,8 @@ fun MainScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // Chat area - top half
@@ -604,6 +621,7 @@ fun SettingsDialog(
     var useSherpaOnnx by remember { mutableStateOf(initialUseSherpaOnnx) }
     val testingConnection by viewModel.isTestingConnection.collectAsState()
     val connectionTestMessage by viewModel.connectionTestMessage.collectAsState()
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = { viewModel.hideSettings() },
@@ -718,6 +736,33 @@ fun SettingsDialog(
                         onCheckedChange = { useSherpaOnnx = it },
                         enabled = sherpaOnnxAvailable,
                     )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.persona_folder_label),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = PersonaLoader.directory.absolutePath,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    if (!PersonaLoader.hasFileAccess()) {
+                        Text(
+                            text = stringResource(R.string.persona_folder_no_access),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        OutlinedButton(onClick = {
+                            context.startActivity(
+                                Intent(
+                                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        }) {
+                            Text(stringResource(R.string.persona_folder_grant))
+                        }
+                    }
                 }
             }
         },
